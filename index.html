@@ -1,0 +1,2318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merry Christmas</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1646424915/hands.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a0a;
+            color: #fff;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .header {
+            padding: 20px;
+            text-align: center;
+            background: rgba(10, 30, 10, 0.7);
+            border-bottom: 1px solid rgba(144, 238, 144, 0.3);
+            z-index: 100;
+            position: relative;
+            transition: all 0.5s ease;
+        }
+
+        .header.pink-theme {
+            background: rgba(30, 10, 30, 0.7);
+            border-bottom-color: rgba(255, 182, 193, 0.3);
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(144, 238, 144, 0.3);
+            letter-spacing: 2px;
+            transition: all 0.5s ease;
+            font-family: 'Mountains of Christmas', cursive;
+        }
+
+        h1.pink-theme {
+            background: linear-gradient(90deg, #ffb6c1, #ffffff, #ff69b4);
+            text-shadow: 0 0 20px rgba(255, 182, 193, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #90ee90;
+            margin-bottom: 20px;
+            opacity: 0.9;
+            transition: all 0.5s ease;
+        }
+
+        .subtitle.pink-theme {
+            color: #ffb6c1;
+        }
+
+        .container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            position: relative;
+        }
+
+        #canvas-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #canvas-container canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .status-panel {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(20, 30, 20, 0.8);
+            border-radius: 12px;
+            padding: 15px 20px;
+            border: 1px solid rgba(144, 238, 144, 0.3);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            z-index: 100;
+            max-width: 300px;
+            transition: all 0.5s ease;
+        }
+
+        .status-panel.pink-theme {
+            background: rgba(30, 20, 30, 0.8);
+            border-color: rgba(255, 182, 193, 0.3);
+        }
+
+        .status-title {
+            color: #90ee90;
+            font-size: 1.3rem;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(144, 238, 144, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.5s ease;
+        }
+
+        .status-title.pink-theme {
+            color: #ffb6c1;
+            border-bottom-color: rgba(255, 182, 193, 0.3);
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .status-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #32cd32;
+            box-shadow: 0 0 10px #32cd32;
+            transition: all 0.5s ease;
+        }
+
+        .status-dot.pink-theme {
+            background: #ff69b4;
+            box-shadow: 0 0 10px #ff69b4;
+        }
+
+        .current-state {
+            font-size: 1.1rem;
+            color: #90ee90;
+            font-weight: bold;
+            padding: 8px 12px;
+            background: rgba(20, 30, 20, 0.7);
+            border-radius: 8px;
+            text-align: center;
+            transition: all 0.5s ease;
+        }
+
+        .current-state.pink-theme {
+            color: #ffb6c1;
+            background: rgba(30, 20, 30, 0.7);
+        }
+
+        #handStatus {
+            font-size: 0.9rem;
+            color: #ccc;
+            margin-top: 5px;
+        }
+
+        .upload-panel {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(20, 30, 20, 0.8);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid rgba(144, 238, 144, 0.3);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            z-index: 100;
+            max-width: 300px;
+            transition: all 0.5s ease;
+        }
+
+        .upload-panel.pink-theme {
+            background: rgba(30, 20, 30, 0.8);
+            border-color: rgba(255, 182, 193, 0.3);
+        }
+
+        .upload-title {
+            color: #90ee90;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(144, 238, 144, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.5s ease;
+        }
+
+        .upload-title.pink-theme {
+            color: #ffb6c1;
+            border-bottom-color: rgba(255, 182, 193, 0.3);
+        }
+
+        .upload-btn {
+            background: linear-gradient(90deg, #6b8e23, #556b2f);
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(144, 238, 144, 0.4);
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-family: 'Mountains of Christmas', cursive; 
+        }
+
+        .upload-btn-text {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.3;
+        }
+
+        .upload-btn-line {
+            display: block;
+        }
+
+        .upload-btn:hover {
+            background: linear-gradient(90deg, #556b2f, #4a5a23);
+            box-shadow: 0 0 15px rgba(107, 142, 35, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .upload-btn:active {
+            transform: translateY(0);
+        }
+
+        .upload-btn.pink-theme {
+            background: linear-gradient(90deg, #ffb6c1, #ffc0cb);
+            border-color: rgba(255, 182, 193, 0.4);
+        }
+
+        .upload-btn.pink-theme:hover {
+            background: linear-gradient(90deg, #ffc0cb, #ffb6c1);
+            box-shadow: 0 0 15px rgba(147, 112, 219, 0.5);
+        }
+
+        .upload-hint {
+            font-size: 0.9rem;
+            color: #ccc;
+            margin-top: 12px;
+            line-height: 1.4;
+        }
+
+        .theme-toggle-btn {
+            width: 60px;
+            height: 60px;
+            padding: 0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        .theme-toggle-btn:hover {
+            transform: translateY(-2px) scale(1.05);
+        }
+
+        .theme-toggle-btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .theme-toggle-panel {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(20, 30, 20, 0.8);
+            border-radius: 12px;
+            padding: 15px 20px;
+            border: 1px solid rgba(144, 238, 144, 0.3);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            z-index: 100;
+            max-width: 300px;
+            transition: all 0.5s ease;
+        }
+
+        .theme-toggle-panel.pink-theme {
+            background: rgba(30, 20, 30, 0.8);
+            border-color: rgba(255, 182, 193, 0.3);
+        }
+
+        .theme-toggle-title {
+            color: #90ee90;
+            font-size: 1.3rem;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(144, 238, 144, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.5s ease;
+        }
+
+        .theme-toggle-title.pink-theme {
+            color: #ffb6c1;
+            border-bottom-color: rgba(255, 182, 193, 0.3);
+        }
+
+        .theme-toggle-btn {
+            background: linear-gradient(90deg, #6b8e23, #556b2f);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(144, 238, 144, 0.4);
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-family: 'Mountains of Christmas', cursive; 
+        }
+
+        .theme-toggle-btn:hover {
+            background: linear-gradient(90deg, #556b2f, #4a5a23);
+            box-shadow: 0 0 15px rgba(107, 142, 35, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .theme-toggle-btn:active {
+            transform: translateY(0);
+        }
+
+        .theme-toggle-btn.pink-theme {
+            background: linear-gradient(90deg, #ffb6c1, #ffc0cb);
+            border-color: rgba(255, 182, 193, 0.4);
+        }
+
+        .theme-toggle-btn.pink-theme:hover {
+            background: linear-gradient(90deg, #ffc0cb, #ffb6c1);
+            box-shadow: 0 0 15px rgba(147, 112, 219, 0.5);
+        }
+
+        #video-container {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 300px;
+            height: 225px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 2px solid rgba(144, 238, 144, 0.5);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            z-index: 10;
+            background: #000;
+            transition: all 0.5s ease;
+        }
+
+        #video-container.pink-theme {
+            border-color: rgba(255, 182, 193, 0.5);
+        }
+
+        #video-container video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+        }
+
+        .hand-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 10, 10, 0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.5s;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(144, 238, 144, 0.3);
+            border-top: 4px solid #90ee90;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+            transition: all 0.5s ease;
+        }
+
+        .spinner.pink-theme {
+            border-color: rgba(255, 182, 193, 0.3);
+            border-top-color: #ffb6c1;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .theme-toggle-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 0.8rem;
+            }
+        }
+
+        @media (max-width: 1200px) {
+            .status-panel, .upload-panel, .theme-toggle-panel {
+                max-width: 250px;
+            }
+            
+            #video-container {
+                width: 200px;
+                height: 150px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .status-panel, .upload-panel, .theme-toggle-panel {
+                max-width: 200px;
+                padding: 12px 15px;
+            }
+            
+            .status-title, .upload-title, .theme-toggle-title {
+                font-size: 1.1rem;
+            }
+            
+            .upload-btn, .theme-toggle-btn {
+                padding: 12px 18px;
+                font-size: 1rem;
+            }
+            
+            #video-container {
+                width: 150px;
+                height: 112px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner" id="loadingSpinner"></div>
+        <div style="font-size: 1.5rem; color: #90ee90; margin-bottom: 10px; transition: all 0.5s ease;" id="loadingText">Show time</div>
+        <div style="color: #aaa; text-align: center; max-width: 500px;">
+            请稍候...
+        </div>
+    </div>
+
+    <div class="header" id="header">
+        <h1 id="mainTitle">🎄 Merry Christmas 🎄</h1>
+    </div>
+    
+    <div class="container">
+        <div id="canvas-container">
+            <div class="status-panel" id="statusPanel">
+                <div class="status-indicator">
+                    <div class="status-dot" id="statusDot"></div>
+                    <div>
+                        <div id="handStatus">Need your hand</div>
+                    </div>
+                </div>
+                <div class="current-state" id="currentState">Christmas tree</div>
+            </div>
+            
+            <div class="upload-panel" id="uploadPanel">
+                <button class="upload-btn" id="uploadButton">
+                    <div class="upload-btn-text">
+                        <span class="upload-btn-line">上传照片</span>
+                    </div>
+                </button>
+                <input type="file" id="photoUpload" accept="image/*" multiple style="display: none;">
+            </div>
+            
+            <div class="theme-toggle-panel" id="themeTogglePanel">
+                <button class="theme-toggle-btn" id="themeToggleButton">
+                    <span>change</span>
+                </button>
+            </div>
+            
+            <div id="video-container" class="video-container">
+                <video id="input-video" autoplay playsinline muted></video>
+                <canvas id="hand-overlay" class="hand-overlay"></canvas>
+                <div id="video-status" style="position: absolute; top: 10px; left: 10px; color: white; background: rgba(0,0,0,0.5); padding: 5px; border-radius: 5px; font-size: 12px;">
+                    等待摄像头...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let scene, camera, renderer;
+        let treeParticles = [];
+        let particleSystems = [];
+        let photoSystem;
+        let handDetector;
+        let handResults = null;
+        let currentState = 'closed';
+        let stateTransitionProgress = 0;
+        let targetPositions = [];
+        let originalPositions = [];
+        let photoElements = [];
+        let uploadedPhotos = [];
+        let isTransitioning = false;
+        let cameraTarget = new THREE.Vector3(0, 12, 0);
+        let cameraDistance = 15;
+        let cameraAngle = 0;
+        let lastHandPosition = null;
+        let lastHandTime = 0;
+        let isHandRotating = false;
+        let rotationStartAngle = 0;
+        let particleSpeed = 0.5;
+        let treeBaseHeight = 6;
+        let backgroundParticles = [];
+        let backgroundParticleSystem = null;
+        
+        let fixedPhotoPositions = [];
+        let usedPhotoPositions = new Set();
+        let availablePhotoIndices = [];
+        
+        let currentTheme = 'green';
+        let pinkColorPalettes = {
+            tree: [
+                new THREE.Color(0xffb6c1),
+                new THREE.Color(0xffc0cb),
+                new THREE.Color(0xff69b4),
+                new THREE.Color(0xff1493),
+                new THREE.Color(0xffe4e1),
+                new THREE.Color(0xfff0f5),
+                new THREE.Color(0xfffaf0),
+                new THREE.Color(0xffffff)
+            ]
+        };
+        
+        let greenColorPalettes = {
+            tree: [
+                new THREE.Color(0x90ee90),
+                new THREE.Color(0x98fb98),
+                new THREE.Color(0x00ff7f),
+                new THREE.Color(0x32cd32),
+                new THREE.Color(0xf0fff0),
+                new THREE.Color(0xf5fffa),
+                new THREE.Color(0xe0ffe0),
+                new THREE.Color(0xFFD700)
+            ]
+        };
+        
+        async function init() {
+            createScene();
+            createBackgroundParticles();
+            createLayeredPineTree();
+            createGroundPath();
+            window.snowSystem = createSnowfall();
+            await initHandTracking();
+            setupEventListeners();
+            
+            initFixedPhotoPositions();
+            
+            animate();
+            
+            setTimeout(() => {
+                document.getElementById('loadingOverlay').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('loadingOverlay').style.display = 'none';
+                }, 500);
+            }, 2000);
+        }
+        
+        function initFixedPhotoPositions() {
+            fixedPhotoPositions = [];
+            usedPhotoPositions = new Set();
+            
+            const layers = 10;
+            const totalHeight = 15;
+            const baseHeight = 6;
+            
+            const layerRadii = [5.2, 4.5, 4.2, 3.6, 3.1, 2.6, 2.0, 1.4, 0.9, 0.5];
+            
+            const positionConfig = [
+                { layer: 2, angleOffset: 0 },
+                { layer: 2, angleOffset: Math.PI * 0.5 },
+                { layer: 2, angleOffset: Math.PI },
+                { layer: 2, angleOffset: Math.PI * 1.5 },
+                
+                { layer: 3, angleOffset: Math.PI * 0.25 },
+                { layer: 3, angleOffset: Math.PI * 0.75 },
+                { layer: 3, angleOffset: Math.PI * 1.25 },
+                
+                { layer: 4, angleOffset: Math.PI * 0.33 },
+                { layer: 4, angleOffset: Math.PI * 1.0 },
+                
+                { layer: 5, angleOffset: Math.PI * 0.66 },
+                { layer: 5, angleOffset: Math.PI * 1.33 },
+                
+                { layer: 6, angleOffset: Math.PI * 0.8 },
+            ];
+            
+            for (let i = 0; i < positionConfig.length; i++) {
+                const config = positionConfig[i];
+                const layer = config.layer;
+                const angleOffset = config.angleOffset;
+                
+                const layerRadius = layerRadii[layer];
+                const layerHeight = baseHeight + totalHeight * (layer / (layers - 1));
+                
+                const randomVariation = (Math.random() - 0.5) * Math.PI * 0.08;
+                const angle = angleOffset + randomVariation;
+                
+                let distanceFactor;
+                
+                if (layer <= 3) {
+                    distanceFactor = 0.72 + (layer - 2) * 0.02;
+                } else if (layer <= 6) {
+                    distanceFactor = 0.76 + (layer - 4) * 0.03;
+                }
+                
+                const photoDistance = layerRadius * distanceFactor;
+                
+                const randomOffset = 0.02;
+                const finalRadius = photoDistance * (1 + (Math.random() - 0.5) * randomOffset);
+                
+                const x = Math.cos(angle) * finalRadius;
+                const z = Math.sin(angle) * finalRadius;
+                
+                const normalizedRadius = Math.min(finalRadius / layerRadius, 1);
+                
+                const treeSurfaceY = layerHeight + (1 - normalizedRadius) * (totalHeight / layers) * 1.05;
+                
+                const heightVariation = (Math.random() - 0.5) * 0.15;
+                const y = treeSurfaceY + heightVariation;
+                
+                const maxDistance = layerRadius * 1.03;
+                const actualDistance = Math.sqrt(x*x + z*z);
+                if (actualDistance > maxDistance) {
+                    const scaleFactor = maxDistance / actualDistance;
+                    const adjustedX = x * scaleFactor;
+                    const adjustedZ = z * scaleFactor;
+                }
+                
+                const position = {
+                    position: new THREE.Vector3(x, y, z),
+                    layer: layer,
+                    angle: angle,
+                    radius: finalRadius,
+                    isUsed: false,
+                    index: i,
+                    distanceFactor: distanceFactor,
+                    layerName: `第${layer+1}层`
+                };
+                
+                fixedPhotoPositions.push(position);
+            }
+            
+            availablePhotoIndices = Array.from({length: fixedPhotoPositions.length}, (_, i) => i);
+            
+            if (fixedPhotoPositions.length < 12) {
+                const neededPositions = 12 - fixedPhotoPositions.length;
+                
+                for (let i = 0; i < neededPositions; i++) {
+                    const extraLayer = 4 + Math.floor(Math.random() * 3);
+                    const extraAngle = Math.random() * Math.PI * 2;
+                    
+                    const layerRadius = layerRadii[extraLayer];
+                    const layerHeight = baseHeight + totalHeight * (extraLayer / (layers - 1));
+                    
+                    const distanceFactor = 0.78 + (extraLayer - 4) * 0.02;
+                    const photoDistance = layerRadius * distanceFactor;
+                    
+                    const x = Math.cos(extraAngle) * photoDistance;
+                    const z = Math.sin(extraAngle) * photoDistance;
+                    
+                    const normalizedRadius = Math.min(photoDistance / layerRadius, 1);
+                    const treeSurfaceY = layerHeight + (1 - normalizedRadius) * (totalHeight / layers) * 1.05;
+                    const heightVariation = (Math.random() - 0.5) * 0.15;
+                    const y = treeSurfaceY + heightVariation;
+                    
+                    const position = {
+                        position: new THREE.Vector3(x, y, z),
+                        layer: extraLayer,
+                        angle: extraAngle,
+                        radius: photoDistance,
+                        isUsed: false,
+                        index: fixedPhotoPositions.length,
+                        distanceFactor: distanceFactor,
+                        layerName: `第${extraLayer+1}层`
+                    };
+                    
+                    fixedPhotoPositions.push(position);
+                    availablePhotoIndices.push(fixedPhotoPositions.length - 1);
+                }
+            }
+        }
+        
+        function getRandomAvailablePosition() {
+            if (availablePhotoIndices.length === 0) {
+                return null;
+            }
+            
+            const randomIndex = Math.floor(Math.random() * availablePhotoIndices.length);
+            const positionIndex = availablePhotoIndices[randomIndex];
+            
+            availablePhotoIndices.splice(randomIndex, 1);
+            
+            usedPhotoPositions.add(positionIndex);
+            fixedPhotoPositions[positionIndex].isUsed = true;
+            
+            return fixedPhotoPositions[positionIndex];
+        }
+        
+        function releasePhotoPosition(positionIndex) {
+            if (usedPhotoPositions.has(positionIndex)) {
+                usedPhotoPositions.delete(positionIndex);
+                fixedPhotoPositions[positionIndex].isUsed = false;
+                availablePhotoIndices.push(positionIndex);
+            }
+        }
+        
+        function createScene() {
+            scene = new THREE.Scene();
+            scene.fog = new THREE.Fog(0x000000, 10, 100);
+            
+            const container = document.getElementById('canvas-container');
+            camera = new THREE.PerspectiveCamera(60, container.offsetWidth / container.offsetHeight, 0.1, 1000);
+            camera.position.set(0, 10, 22);
+            
+            renderer = new THREE.WebGLRenderer({ 
+                antialias: true, 
+                alpha: true,
+                powerPreference: "high-performance"
+            });
+            renderer.setSize(container.offsetWidth, container.offsetHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.2;
+            container.appendChild(renderer.domElement);
+            
+            updateSceneLights();
+            
+            const bgGeometry = new THREE.SphereGeometry(80, 32, 32);
+            const bgMaterial = new THREE.MeshBasicMaterial({
+                color: 0x000000,
+                side: THREE.BackSide,
+                transparent: true,
+                opacity: 0.6
+            });
+            const backgroundSphere = new THREE.Mesh(bgGeometry, bgMaterial);
+            scene.add(backgroundSphere);
+            
+            window.addEventListener('resize', onWindowResize);
+        }
+        
+        function createBackgroundParticles() {
+            const particleCount = 50000;
+            const geometry = new THREE.BufferGeometry();
+            const positions = new Float32Array(particleCount * 3);
+            const colors = new Float32Array(particleCount * 3);
+            const alphas = new Float32Array(particleCount);
+            
+            const whiteColor = new THREE.Color(0xffffff);
+            
+            for (let i = 0; i < particleCount; i++) {
+                const idx = i * 3;
+                
+                const radius = 40 + Math.random() * 80;
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.acos(2 * Math.random() - 1);
+                
+                positions[idx] = radius * Math.sin(phi) * Math.cos(theta);
+                positions[idx + 1] = radius * Math.sin(phi) * Math.sin(theta);
+                positions[idx + 2] = radius * Math.cos(phi);
+                
+                const baseBrightness = 0.2 + Math.random() * 0.8;
+                
+                colors[idx] = whiteColor.r * baseBrightness;
+                colors[idx + 1] = whiteColor.g * baseBrightness;
+                colors[idx + 2] = whiteColor.b * baseBrightness;
+                
+                alphas[i] = baseBrightness;
+                
+                let frequency;
+                const freqRandom = Math.random();
+                if (freqRandom < 0.33) {
+                    frequency = 0.8 + Math.random() * 0.3;
+                } else if (freqRandom < 0.66) {
+                    frequency = 2.0 + Math.random() * 0.8;
+                } else {
+                    frequency = 3.0 + Math.random() * 1.0;
+                }
+                
+                backgroundParticles.push({
+                    position: new THREE.Vector3(
+                        positions[idx],
+                        positions[idx + 1],
+                        positions[idx + 2]
+                    ),
+                    baseAlpha: baseBrightness,
+                    currentAlpha: baseBrightness,
+                    frequency: frequency,
+                    phase: Math.random() * Math.PI * 2,
+                    size: 0.02 + Math.random() * 0.1,
+                    distance: radius
+                });
+            }
+            
+            geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+            
+            const material = new THREE.PointsMaterial({
+                size: 0.3,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.8,
+                sizeAttenuation: true,
+                blending: THREE.AdditiveBlending
+            });
+            
+            backgroundParticleSystem = new THREE.Points(geometry, material);
+            backgroundParticleSystem.frustumCulled = false;
+            scene.add(backgroundParticleSystem);
+        }
+
+        function createSnowfall() {
+            const snowCount = 20000;
+            const snowGeometry = new THREE.BufferGeometry();
+            const snowPositions = new Float32Array(snowCount * 3);
+            const snowSizes = new Float32Array(snowCount);
+            
+            let snowColor;
+            if (currentTheme === 'pink') {
+                snowColor = new THREE.Color(0xfff0f5);
+            } else {
+                snowColor = new THREE.Color(0xf0fff0);
+            }
+            
+            window.snowParticles = [];
+            
+            for (let i = 0; i < snowCount; i++) {
+                const idx = i * 3;
+                
+                const x = (Math.random() - 0.5) * 100;
+                const y = Math.random() * 50;
+                const z = (Math.random() - 0.5) * 100;
+                
+                snowPositions[idx] = x;
+                snowPositions[idx + 1] = y;
+                snowPositions[idx + 2] = z;
+                
+                snowSizes[i] = 0.35 + Math.random() * 0.35;
+                
+                snowParticles.push({
+                    position: new THREE.Vector3(x, y, z),
+                    velocity: new THREE.Vector3(
+                        (Math.random() - 0.5) * 0.01,
+                        -0.01 - Math.random() * 0.02,
+                        (Math.random() - 0.5) * 0.01
+                    ),
+                    size: snowSizes[i],
+                    rotation: Math.random() * Math.PI * 2,
+                    rotationSpeed: (Math.random() - 0.5) * 0.02,
+                    swayPhase: Math.random() * Math.PI * 2,
+                    swayAmount: Math.random() * 0.5,
+                    windInfluence: 0.5 + Math.random() * 0.5,
+                    resetY: 50
+                });
+            }
+            
+            snowGeometry.setAttribute('position', new THREE.BufferAttribute(snowPositions, 3));
+            snowGeometry.setAttribute('size', new THREE.BufferAttribute(snowSizes, 1));
+            
+            const snowMaterial = new THREE.ShaderMaterial({
+                uniforms: {
+                    color: { value: snowColor },
+                    time: { value: 0 },
+                    theme: { value: currentTheme === 'pink' ? 1 : 0 }
+                },
+                vertexShader: `
+                    attribute float size;
+                    uniform float time;
+                    uniform float theme;
+                    
+                    varying float vAlpha;
+                    
+                    void main() {
+                        vec3 pos = position;
+                        
+                        float sway = sin(time * 0.5 + position.x * 0.1 + position.z * 0.1) * 0.3;
+                        pos.x += sway * 0.5;
+                        pos.z += cos(time * 0.7 + position.x * 0.1) * sway * 0.3;
+                        
+                        float rotation = sin(time + position.x * 0.01) * 0.2;
+                        pos.x += sin(rotation) * 0.1;
+                        pos.z += cos(rotation) * 0.1;
+                        
+                        vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+                        gl_PointSize = size * (300.0 / -mvPosition.z);
+                        gl_Position = projectionMatrix * mvPosition;
+                        
+                        vAlpha = clamp((position.y + 5.0) / 10.0, 0.0, 1.0);
+                        vAlpha *= clamp(1.0 - length(mvPosition.xyz) / 100.0, 0.0, 1.0);
+                    }
+                `,
+                fragmentShader: `
+                    uniform vec3 color;
+                    varying float vAlpha;
+                    
+                    void main() {
+                        float distanceToCenter = length(gl_PointCoord - vec2(0.5));
+                        float strength = 1.0 - smoothstep(0.0, 0.5, distanceToCenter);
+                        
+                        float angle = atan(gl_PointCoord.y - 0.5, gl_PointCoord.x - 0.5);
+                        float star = sin(angle * 6.0) * 0.1 + 0.9;
+                        
+                        float alpha = strength * star * vAlpha * 0.8;
+                        
+                        if (alpha < 0.1) discard;
+                        
+                        gl_FragColor = vec4(color, alpha);
+                    }
+                `,
+                transparent: true,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false
+            });
+            
+            const snowSystem = new THREE.Points(snowGeometry, snowMaterial);
+            scene.add(snowSystem);
+            
+            return { system: snowSystem, material: snowMaterial };
+        }
+
+        function createLayeredPineTree() {
+            const layers = 10;
+            const totalHeight = 15;
+            const baseHeight = 6;
+            
+            const layerRadii = [
+                5.2,
+                4.5,
+                4.2,
+                3.6,
+                3.1,
+                2.6,
+                2.0,
+                1.4,
+                0.9,
+                0.5
+            ];
+            
+            let allPositions = [];
+            let allColors = [];
+            const colorPalette = currentTheme === 'pink' ? pinkColorPalettes.tree : greenColorPalettes.tree;
+            
+            createTrunk();
+            
+            for (let layer = 0; layer < layers; layer++) {
+                const layerRadius = layerRadii[layer];
+                const layerHeight = baseHeight + totalHeight * (layer / (layers - 1));
+                const layerThickness = 1 + (1 - layer / (layers - 1)) * 1.2;
+                const baseParticles = 800;
+                const particlesPerLayer = Math.floor(baseParticles * (1 + (1 - layer / (layers - 1)) * 2));
+                
+                for (let i = 0; i < particlesPerLayer; i++) {
+                    const u = Math.random();
+                    const v = Math.random() * Math.PI * 2;
+                    
+                    const hatHeight = Math.cos(u * Math.PI / 2) * layerThickness * 1.1;
+                    const currentRadius = u * layerRadius;
+                    
+                    const randomOffset = 0.15;
+                    const irregularRadius = currentRadius * (1 + (Math.random() - 0.5) * randomOffset);
+                    const irregularHeight = hatHeight * (0.8 + Math.random() * 0.4);
+                    
+                    const x = Math.cos(v) * irregularRadius;
+                    const z = Math.sin(v) * irregularRadius;
+                    const y = layerHeight + irregularHeight;
+                    
+                    allPositions.push(x, y, z);
+                    
+                    let color;
+                    const colorRandom = Math.random();
+                    
+                    if (layer === 0) {
+                        if (colorRandom < 0.4) color = colorPalette[0];
+                        else if (colorRandom < 0.7) color = colorPalette[1];
+                        else if (colorRandom < 0.9) color = colorPalette[2];
+                        else color = colorPalette[3];
+                    } else if (layer === layers - 1) {
+                        if (colorRandom < 0.3) color = colorPalette[6];
+                        else if (colorRandom < 0.6) color = colorPalette[7];
+                        else if (colorRandom < 0.8) color = colorPalette[5];
+                        else color = colorPalette[4];
+                    } else {
+                        if (colorRandom < 0.2) color = colorPalette[0];
+                        else if (colorRandom < 0.4) color = colorPalette[1];
+                        else if (colorRandom < 0.6) color = colorPalette[2];
+                        else if (colorRandom < 0.8) color = colorPalette[3];
+                        else if (colorRandom < 0.9) color = colorPalette[4];
+                        else color = colorPalette[5];
+                    }
+                    
+                    const brightness = 0.6 + (1 - u) * 0.4;
+                    const finalColor = color.clone().multiplyScalar(brightness);
+                    
+                    if (Math.random() < 0.08) {
+                        if (currentTheme === 'pink') {
+                            finalColor.set(0xff69b4);
+                        } else {
+                            finalColor.set(0x32cd32);
+                        }
+                    } else if (Math.random() < 0.03) {
+                        finalColor.set(0xFFD700);
+                    }
+                    
+                    allColors.push(finalColor.r, finalColor.g, finalColor.b);
+                    
+                    originalPositions.push(new THREE.Vector3(x, y, z));
+                    targetPositions.push(new THREE.Vector3(x, y, z));
+                    
+                    treeParticles.push({
+                        position: new THREE.Vector3(x, y, z),
+                        target: new THREE.Vector3(x, y, z),
+                        velocity: new THREE.Vector3(),
+                        color: finalColor,
+                        scale: 0.04 + Math.random() * 0.06,
+                        layer: layer,
+                        layerRadius: layerRadius,
+                        layerHeight: layerHeight,
+                        radialPosition: u,
+                        angle: v,
+                        elementType: 'layer',
+                        swayPhase: Math.random() * Math.PI * 2,
+                        swaySpeed: 0.3 + Math.random() * 0.7,
+                        rotationSpeed: 0.1 + Math.random() * 0.3,
+                        isDecoration: false
+                    });
+                }
+            }
+            
+            const positions = new Float32Array(allPositions);
+            const colors = new Float32Array(allColors);
+            
+            const geometry = new THREE.BufferGeometry();
+            geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+            geometry.setDrawRange(0, geometry.attributes.position.count);
+            
+            const material = new THREE.PointsMaterial({
+                size: 0.08,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.95,
+                sizeAttenuation: true,
+                blending: THREE.AdditiveBlending
+            });
+            
+            const particleSystem = new THREE.Points(geometry, material);
+            scene.add(particleSystem);
+            particleSystems.push({system: particleSystem, type: 'tree'});
+            
+            createPhotoCloud();
+        }
+        
+        function createTrunk() {
+            const trunkHeight = 14;
+            const baseRadius = 0.3;
+            const topRadius = 0.05;
+            const trunkParticles = 800;
+            
+            const trunkBaseColor = new THREE.Color(0x8B4513);
+            const trunkTopColor = new THREE.Color(0xD2B48C);
+            
+            for (let i = 0; i < trunkParticles; i++) {
+                const heightRatio = Math.random();
+                const height = heightRatio * trunkHeight;
+                
+                const radius = topRadius + (baseRadius - topRadius) * (1 - heightRatio);
+                
+                const irregularRadius = radius * (0.85 + Math.random() * 0.3);
+                const angle = Math.random() * Math.PI * 2;
+                
+                const x = Math.cos(angle) * irregularRadius;
+                const z = Math.sin(angle) * irregularRadius;
+                const y = treeBaseHeight + height;
+                
+                const trunkColor = trunkBaseColor.clone();
+                trunkColor.lerp(trunkTopColor, heightRatio * 0.7);
+                
+                const colorVariation = 0.8 + Math.random() * 0.4;
+                trunkColor.multiplyScalar(colorVariation);
+                
+                originalPositions.push(new THREE.Vector3(x, y, z));
+                targetPositions.push(new THREE.Vector3(x, y, z));
+                
+                treeParticles.push({
+                    position: new THREE.Vector3(x, y, z),
+                    target: new THREE.Vector3(x, y, z),
+                    velocity: new THREE.Vector3(),
+                    color: trunkColor,
+                    scale: 0.04 + Math.random() * 0.08,
+                    elementType: 'trunk',
+                    height: height,
+                    heightRatio: heightRatio,
+                    angle: angle,
+                    radius: irregularRadius,
+                    isDecoration: false,
+                    swayPhase: Math.random() * Math.PI * 2,
+                    swaySpeed: 0.1 + Math.random() * 0.2,
+                    barkTextureOffset: Math.random() * Math.PI * 2
+                });
+            }
+        }
+        
+        function createGroundPath() {
+            const groundParticles = 20000;
+            const groundRadius = 18;
+            const groundY = treeBaseHeight - 0.5;
+            
+            let groundColor;
+            if (currentTheme === 'pink') {
+                groundColor = new THREE.Color(0xffe4e1);
+            } else {
+                groundColor = new THREE.Color(0xfff8dc);
+            }
+            
+            const positions = [];
+            const colors = [];
+            const groundParticlesArray = [];
+            
+            const irregularityIntensity = 0.5;
+            const noiseScale = 0.1;
+            const minRadiusRatio = 0.3;
+            const edgeDistortion = 0.6;
+            
+            for (let i = 0; i < groundParticles; i++) {
+                let angle, radius;
+                
+                if (Math.random() < 0.8) {
+                    angle = Math.random() * Math.PI * 2;
+                    const baseRadius = Math.random();
+                    const noise = (Math.sin(angle * 8) + Math.cos(angle * 5)) * 0.1;
+                    const radiusNoise = Math.random() * irregularityIntensity;
+                    radius = (baseRadius * (1 - minRadiusRatio) + minRadiusRatio + noise + radiusNoise * 0.3) * groundRadius;
+                    const angleNoise = (Math.random() - 0.5) * Math.PI * 0.2;
+                    angle += angleNoise;
+                } else {
+                    angle = Math.random() * Math.PI * 2;
+                    const shapeFactor = Math.pow(Math.random(), 0.7);
+                    radius = (shapeFactor * (1 - minRadiusRatio * 0.5) + minRadiusRatio * 0.5) * groundRadius;
+                    const edgeNoise = Math.random() * edgeDistortion;
+                    radius *= (1 + Math.sin(angle * 7) * 0.1 * edgeNoise);
+                }
+                
+                const perturbation = (Math.random() - 0.5) * irregularityIntensity * groundRadius * 0.3;
+                radius = Math.max(0.5, Math.min(groundRadius * 1.2, radius + perturbation));
+                
+                let heightVariation;
+                if (radius < groundRadius * 0.3) {
+                    heightVariation = (Math.random() - 0.5) * 0.15;
+                } else if (radius > groundRadius * 0.8) {
+                    heightVariation = (Math.random() - 0.5) * 0.5;
+                    const edgeRandom = Math.random();
+                    if (edgeRandom < 0.3) {
+                        radius += (Math.random() - 0.5) * groundRadius * 0.2;
+                    }
+                } else {
+                    heightVariation = (Math.random() - 0.5) * 0.25;
+                }
+                
+                const edgeWave = Math.sin(angle * 12) * 0.05 * groundRadius;
+                radius += edgeWave * (radius / groundRadius);
+                
+                const x = Math.cos(angle) * radius;
+                const z = Math.sin(angle) * radius;
+                const y = groundY + heightVariation;
+                
+                positions.push(x, y, z);
+                
+                const distanceFromCenter = radius / groundRadius;
+                let colorVariation;
+                
+                if (distanceFromCenter < 0.3) {
+                    colorVariation = 0.8 + Math.random() * 0.4;
+                } else if (distanceFromCenter > 0.7) {
+                    colorVariation = 0.5 + Math.random() * 0.5;
+                } else {
+                    colorVariation = 0.6 + Math.random() * 0.8;
+                }
+                
+                const particleColor = groundColor.clone().multiplyScalar(colorVariation);
+                
+                const specialColorChance = Math.random();
+                if (specialColorChance < 0.1) {
+                    if (distanceFromCenter > 0.7 && Math.random() < 0.7) {
+                        if (currentTheme === 'pink') {
+                            particleColor.set(0xff69b4);
+                        } else {
+                            particleColor.set(0xFFD700);
+                        }
+                    } else {
+                        if (currentTheme === 'pink') {
+                            particleColor.set(0xffb6c1);
+                        } else {
+                            particleColor.set(0x90ee90);
+                        }
+                    }
+                } else if (specialColorChance < 0.15) {
+                    particleColor.set(0x696969);
+                }
+                
+                if (distanceFromCenter > 0.5) {
+                    particleColor.multiplyScalar(0.9 + Math.random() * 0.2);
+                }
+                
+                colors.push(particleColor.r, particleColor.g, particleColor.b);
+                
+                const position = new THREE.Vector3(x, y, z);
+                const target = position.clone();
+                
+                treeParticles.push({
+                    position: position,
+                    target: target,
+                    velocity: new THREE.Vector3(),
+                    color: particleColor,
+                    scale: 0.08 + Math.random() * 0.08,
+                    elementType: 'ground',
+                    originalPosition: position.clone(),
+                    targetPosition: target.clone(),
+                    angle: angle,
+                    radius: radius,
+                    distanceFromCenter: distanceFromCenter,
+                    isDecoration: false,
+                    originalY: y,
+                    wavePhase: Math.random() * Math.PI * 2,
+                    swayPhase: Math.random() * Math.PI * 2,
+                    swaySpeed: 0.3 + Math.random() * 0.7,
+                    ripplePhase: Math.random() * Math.PI * 2,
+                    noiseSeed: Math.random() * 1000,
+                    irregularOffset: new THREE.Vector3(
+                        (Math.random() - 0.5) * 0.3,
+                        (Math.random() - 0.5) * 0.1,
+                        (Math.random() - 0.5) * 0.3
+                    )
+                });
+                
+                groundParticlesArray.push({
+                    position: position,
+                    target: target,
+                    color: particleColor,
+                    originalY: y,
+                    wavePhase: Math.random() * Math.PI * 2,
+                    distanceFromCenter: distanceFromCenter
+                });
+            }
+
+            const geometry = new THREE.BufferGeometry();
+            geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+            geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+            
+            const material = new THREE.PointsMaterial({
+                size: 0.08,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.8,
+                sizeAttenuation: true,
+                blending: THREE.NormalBlending
+            });
+            
+            const groundSystem = new THREE.Points(geometry, material);
+            scene.add(groundSystem);
+            
+            window.groundSystem = {
+                system: groundSystem,
+                particles: groundParticlesArray,
+                time: 0
+            };
+        }
+        
+        function createPhotoCloud() {
+            photoSystem = new THREE.Group();
+            scene.add(photoSystem);
+        }
+
+        function addPhotoToScene(imageUrl, index) {
+            const textureLoader = new THREE.TextureLoader();
+            textureLoader.load(imageUrl, (texture) => {
+                const aspectRatio = texture.image.width / texture.image.height;
+                
+                const baseWidth = currentState === 'closed' ? 1.2 : 1.5;
+                const width = baseWidth;
+                const height = width / aspectRatio;
+                
+                const geometry = new THREE.PlaneGeometry(width, height);
+                
+                const material = new THREE.MeshBasicMaterial({
+                    map: texture,
+                    side: THREE.DoubleSide,
+                    transparent: true,
+                    alphaTest: 0.1
+                });
+                
+                const photo = new THREE.Mesh(geometry, material);
+                
+                const fixedPosition = getRandomAvailablePosition();
+                if (!fixedPosition) {
+                    return;
+                }
+                
+                const treePosition = fixedPosition.position.clone();
+                photo.position.copy(treePosition);
+                
+                const initialScale = currentState === 'closed' ? 0.7 : 1.0;
+                photo.scale.set(initialScale, initialScale, initialScale);
+                
+                const treeCenter = new THREE.Vector3(0, treeBaseHeight + 7.5, 0);
+                const surfaceNormal = new THREE.Vector3().subVectors(treePosition, treeCenter).normalize();
+                const cameraToPhoto = new THREE.Vector3().subVectors(camera.position, treePosition);
+                
+                const adjustedNormal = surfaceNormal.clone().multiplyScalar(0.3);
+                const adjustedCameraDir = cameraToPhoto.clone().normalize().multiplyScalar(0.7);
+                const targetDirection = new THREE.Vector3().addVectors(adjustedNormal, adjustedCameraDir).normalize();
+                
+                const quaternion = new THREE.Quaternion();
+                photo.lookAt(camera.position);
+                
+                const targetQuaternion = new THREE.Quaternion();
+                targetQuaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), targetDirection);
+                photo.quaternion.slerp(targetQuaternion, 0.5);
+                
+                const heightRatio = (treePosition.y - treeBaseHeight) / 15;
+                const tiltAngle = (heightRatio - 0.5) * Math.PI * 0.15;
+                photo.rotation.x += tiltAngle;
+
+                photoSystem.add(photo);
+                
+                let targetScaleValue;
+                if (currentState === 'closed') {
+                    targetScaleValue = 0.7;
+                } else if (currentState === 'scattered') {
+                    targetScaleValue = 3;
+                }
+                
+                photoElements.push({
+                    mesh: photo,
+                    originalPosition: treePosition.clone(),
+                    originalRotation: photo.rotation.clone(),
+                    targetPosition: treePosition.clone(),
+                    targetRotation: photo.rotation.clone(),
+                    index: index,
+                    positionIndex: fixedPosition.index,
+                    velocity: new THREE.Vector3(),
+                    scale: targetScaleValue,
+                    targetScale: targetScaleValue,
+                    isSelected: false,
+                    isOnTree: true,
+                    photoMesh: photo
+                });
+                
+                uploadedPhotos.push({
+                    url: imageUrl,
+                    element: photo,
+                    index: index,
+                    positionIndex: fixedPosition.index
+                });
+                
+            }, undefined, (error) => {
+            });
+        }
+        
+        function calculateScatteredPhotoPosition(index, totalPhotos) {
+            const standardRadius = 12;
+            const height = 10;
+            const angleStep = (Math.PI * 2) / totalPhotos;
+            
+            const angle = index * angleStep;
+            const x = Math.cos(angle) * standardRadius;
+            const z = Math.sin(angle) * standardRadius;
+            const y = height;
+            
+            return new THREE.Vector3(x, y, z);
+        }
+        
+        async function initHandTracking() {
+            const videoElement = document.getElementById('input-video');
+            const canvasElement = document.getElementById('hand-overlay');
+            const videoStatus = document.getElementById('video-status');
+            
+            try {
+                videoStatus.textContent = '正在访问摄像头...';
+                
+                const constraints = {
+                    video: {
+                        width: { ideal: 640 },
+                        height: { ideal: 480 },
+                        facingMode: "user",
+                        frameRate: { ideal: 30 }
+                    }
+                };
+                
+                const stream = await navigator.mediaDevices.getUserMedia(constraints);
+                videoElement.srcObject = stream;
+                
+                videoElement.onloadedmetadata = () => {
+                    videoElement.play();
+                    
+                    canvasElement.width = videoElement.videoWidth;
+                    canvasElement.height = videoElement.videoHeight;
+                    
+                    videoStatus.textContent = '摄像头已启动';
+                    videoStatus.style.color = currentTheme === 'pink' ? '#ff69b4' : '#32cd32';
+                    
+                    initMediaPipe();
+                };
+                
+                videoElement.onerror = () => {
+                    videoStatus.textContent = '视频加载失败';
+                    videoStatus.style.color = currentTheme === 'pink' ? '#9370db' : '#6b8e23';
+                    simulateHandTracking();
+                };
+                
+            } catch (err) {
+                videoStatus.textContent = '摄像头访问被拒绝，使用模拟模式';
+                videoStatus.style.color = currentTheme === 'pink' ? '#ffb6c1' : '#90ee90';
+                
+                videoElement.style.background = 'linear-gradient(45deg, #333, #666)';
+                videoElement.style.display = 'flex';
+                videoElement.style.alignItems = 'center';
+                videoElement.style.justifyContent = 'center';
+                videoElement.innerHTML = '<div style="color: white; text-align: center;">摄像头模拟模式<br><small>使用鼠标模拟手势</small></div>';
+                
+                simulateHandTracking();
+            }
+        }
+        
+        function initMediaPipe() {
+            const videoElement = document.getElementById('input-video');
+            const canvasElement = document.getElementById('hand-overlay');
+            
+            handDetector = new Hands({
+                locateFile: (file) => {
+                    return `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`;
+                }
+            });
+            
+            handDetector.setOptions({
+                maxNumHands: 1,
+                modelComplexity: 1,
+                minDetectionConfidence: 0.7,
+                minTrackingConfidence: 0.5
+            });
+            
+            handDetector.onResults((results) => {
+                const canvasCtx = canvasElement.getContext('2d');
+                canvasCtx.save();
+                canvasCtx.clearRect(0, 0, canvasElement.width, canvasElement.height);
+                
+                canvasCtx.drawImage(results.image, 0, 0, canvasElement.width, canvasElement.height);
+                
+                if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+                    handResults = results;
+                    drawHandLandmarks(canvasCtx, results.multiHandLandmarks[0]);
+                    analyzeGesture(results.multiHandLandmarks[0]);
+                    
+                    document.getElementById('handStatus').textContent = 'Wave your hand';
+                    document.getElementById('statusDot').style.backgroundColor = currentTheme === 'pink' ? '#ff69b4' : '#32cd32';
+                } else {
+                    handResults = null;
+                    document.getElementById('handStatus').textContent = 'Need your hand';
+                    document.getElementById('statusDot').style.backgroundColor = currentTheme === 'pink' ? '#9370db' : '#6b8e23';
+                }
+                
+                canvasCtx.restore();
+            });
+            
+            const processFrame = async () => {
+                if (videoElement.readyState >= videoElement.HAVE_ENOUGH_DATA) {
+                    await handDetector.send({image: videoElement});
+                }
+                requestAnimationFrame(processFrame);
+            };
+            
+            processFrame();
+        }
+        
+        function simulateHandTracking() {
+            let simulatedLandmarks = Array(21).fill().map(() => ({
+                x: 0.5,
+                y: 0.5,
+                z: 0
+            }));
+            
+            let angle = 0;
+            let extendedFingers = 5;
+            let lastGestureChange = Date.now();
+            
+            const canvasElement = document.getElementById('hand-overlay');
+            const canvasCtx = canvasElement.getContext('2d');
+            canvasElement.width = 300;
+            canvasElement.height = 225;
+            
+            const drawSimulatedHand = () => {
+                canvasCtx.clearRect(0, 0, canvasElement.width, canvasElement.height);
+                
+                canvasCtx.fillStyle = '#333';
+                canvasCtx.fillRect(0, 0, canvasElement.width, canvasElement.height);
+                
+                angle += 0.02;
+                for (let i = 0; i < simulatedLandmarks.length; i++) {
+                    simulatedLandmarks[i].x = 0.5 + Math.sin(angle + i * 0.3) * 0.2;
+                    simulatedLandmarks[i].y = 0.5 + Math.cos(angle + i * 0.3) * 0.2;
+                }
+                
+                drawHandLandmarks(canvasCtx, simulatedLandmarks);
+                
+                const now = Date.now();
+                if (now - lastGestureChange > 3000) {
+                    extendedFingers = extendedFingers === 5 ? 1 : 5;
+                    lastGestureChange = now;
+                    
+                    if (extendedFingers === 5 && currentState !== 'scattered') {
+                        changeState('scattered');
+                    }
+                    else if (extendedFingers === 1 && currentState !== 'closed') {
+                        changeState('closed');
+                    }
+                }
+                
+                analyzeGesture(simulatedLandmarks, extendedFingers);
+                
+                document.getElementById('handStatus').textContent = '模拟手部检测';
+                document.getElementById('statusDot').style.backgroundColor = currentTheme === 'pink' ? '#ffb6c1' : '#90ee90';
+                
+                requestAnimationFrame(drawSimulatedHand);
+            };
+            
+            drawSimulatedHand();
+            
+            document.addEventListener('mousedown', () => {
+                if (currentState !== 'closed') changeState('closed');
+            });
+            
+            document.addEventListener('mouseup', () => {
+                if (currentState !== 'scattered') changeState('scattered');
+            });
+            
+            document.addEventListener('keydown', (e) => {
+                if (e.key === '1') changeState('closed');
+                if (e.key === '2') changeState('scattered');
+                if (e.key === 'r') {
+                    cameraAngle += 0.5;
+                }
+                if (e.key === 't') {
+                    toggleTheme();
+                }
+            });
+        }
+        
+        function drawHandLandmarks(ctx, landmarks) {
+            const fillColor = currentTheme === 'pink' ? '#ffb6c1' : '#90ee90';
+            const strokeColor = currentTheme === 'pink' ? '#9370db' : '#6b8e23';
+            
+            ctx.fillStyle = fillColor;
+            ctx.strokeStyle = strokeColor;
+            ctx.lineWidth = 2;
+            
+            const connections = [
+                [0, 1], [1, 2], [2, 3], [3, 4],
+                [0, 5], [5, 6], [6, 7], [7, 8],
+                [0, 9], [9, 10], [10, 11], [11, 12],
+                [0, 13], [13, 14], [14, 15], [15, 16],
+                [0, 17], [17, 18], [18, 19], [19, 20],
+                [5, 9], [9, 13], [13, 17]
+            ];
+            
+            connections.forEach(([start, end]) => {
+                const startPoint = landmarks[start];
+                const endPoint = landmarks[end];
+                
+                ctx.beginPath();
+                ctx.moveTo(startPoint.x * ctx.canvas.width, startPoint.y * ctx.canvas.height);
+                ctx.lineTo(endPoint.x * ctx.canvas.width, endPoint.y * ctx.canvas.height);
+                ctx.stroke();
+            });
+            
+            landmarks.forEach((landmark) => {
+                ctx.beginPath();
+                ctx.arc(
+                    landmark.x * ctx.canvas.width,
+                    landmark.y * ctx.canvas.height,
+                    4, 0, 2 * Math.PI
+                );
+                ctx.fill();
+            });
+        }
+        
+        function analyzeGesture(landmarks, simulatedFingers = null) {
+            let extendedFingers = 0;
+            
+            if (simulatedFingers !== null) {
+                extendedFingers = simulatedFingers;
+            } else {
+                const fingerTips = [4, 8, 12, 16, 20];
+                const fingerJoints = [2, 6, 10, 14, 18];
+                
+                for (let i = 0; i < 5; i++) {
+                    const tip = landmarks[fingerTips[i]];
+                    const joint = landmarks[fingerJoints[i]];
+                    
+                    if (i === 0) {
+                        if (tip.x < landmarks[2].x) extendedFingers++;
+                    } else {
+                        if (tip.y < joint.y) extendedFingers++;
+                    }
+                }
+            }
+            
+            const wrist = landmarks[0];
+            const middleBase = landmarks[9];
+            const handCenter = {
+                x: (wrist.x + middleBase.x) / 2,
+                y: (wrist.y + middleBase.y) / 2
+            };
+            
+            const indexBase = landmarks[5];
+            const pinkyBase = landmarks[17];
+            const handAngle = Math.atan2(
+                pinkyBase.y - indexBase.y,
+                pinkyBase.x - indexBase.x
+            );
+            
+            const now = Date.now();
+            
+            if (extendedFingers <= 1 && currentState !== 'closed' && !isTransitioning) {
+                changeState('closed');
+                lastHandTime = now;
+            }
+            else if (extendedFingers >= 4 && currentState !== 'scattered' && !isTransitioning) {
+                changeState('scattered');
+                lastHandTime = now;
+            }
+            
+            if (currentState === 'scattered' && extendedFingers >= 4) {
+                if (!isHandRotating) {
+                    isHandRotating = true;
+                    rotationStartAngle = handAngle;
+                } else {
+                    const angleDiff = handAngle - rotationStartAngle;
+                    cameraAngle += angleDiff * 2;
+                    rotationStartAngle = handAngle;
+                }
+            } else {
+                isHandRotating = false;
+            }
+            
+            lastHandPosition = handCenter;
+        }
+        
+        function changeState(newState) {
+            if (currentState === newState || isTransitioning) return;
+            
+            isTransitioning = true;
+            stateTransitionProgress = 0;
+            currentState = newState;
+            
+            let stateText = '';
+            switch(newState) {
+                case 'closed': stateText = 'Christmas tree'; break;
+                case 'scattered': stateText = 'Photos'; break;
+            }
+            document.getElementById('currentState').textContent = `${stateText}`;
+            
+            if (newState === 'closed') {
+                treeParticles.forEach((particle, i) => {
+                    if (i < originalPositions.length) {
+                        particle.target.copy(originalPositions[i]);
+                    }
+                });
+                
+                treeParticles.forEach(particle => {
+                    if (particle.elementType === 'ground') {
+                        particle.target.x = particle.originalPosition.x;
+                        particle.target.y = particle.originalPosition.y;
+                        particle.target.z = particle.originalPosition.z;
+                    }
+                });
+
+                photoElements.forEach(photo => {
+                if (!photo.isOnTree) {
+                    if (photo.positionIndex !== undefined && fixedPhotoPositions[photo.positionIndex]) {
+                        photo.originalPosition = fixedPhotoPositions[photo.positionIndex].position.clone();
+                    }
+                    photo.isOnTree = true;
+                }
+                photo.targetPosition.copy(photo.originalPosition);
+                
+                photo.targetScale = 0.7;
+                photo.isSelected = false;
+                
+                const treeCenter = new THREE.Vector3(0, treeBaseHeight + 7.5, 0);
+                const surfaceNormal = new THREE.Vector3().subVectors(photo.targetPosition, treeCenter).normalize();
+                const cameraToPhoto = new THREE.Vector3().subVectors(camera.position, photo.targetPosition);
+                
+                const adjustedNormal = surfaceNormal.clone().multiplyScalar(0.3);
+                const adjustedCameraDir = cameraToPhoto.clone().normalize().multiplyScalar(0.7);
+                const targetDirection = new THREE.Vector3().addVectors(adjustedNormal, adjustedCameraDir).normalize();
+                
+                const targetQuaternion = new THREE.Quaternion();
+                targetQuaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), targetDirection);
+                photo.mesh.quaternion.copy(targetQuaternion);
+                
+                const heightRatio = (photo.targetPosition.y - treeBaseHeight) / 15;
+                const tiltAngle = (heightRatio - 0.5) * Math.PI * 0.15;
+                photo.mesh.rotation.x = tiltAngle;
+            });
+        } 
+            else if (newState === 'scattered') {
+                treeParticles.forEach(particle => {
+                    if (particle.elementType === 'ground') {
+                        const radius = 10 + Math.random() * 15;
+                        const angle = Math.random() * Math.PI * 2;
+                        const height = 1 + Math.random() * 8;
+                        
+                        particle.target.set(
+                            Math.cos(angle) * radius,
+                            height,
+                            Math.sin(angle) * radius
+                        );
+                    } else {
+                        const radius = 8 + Math.random() * 12;
+                        const angle = Math.random() * Math.PI * 2;
+                        const height = 2 + Math.random() * 10;
+                        
+                        particle.target.set(
+                            Math.cos(angle) * radius,
+                            height,
+                            Math.sin(angle) * radius
+                        );
+                    }
+                });
+                
+                const totalPhotos = photoElements.length;
+                photoElements.forEach((photo, index) => {
+                    const circleRadius = 14;
+                    const circleHeight = 10;
+                    const angleStep = (Math.PI * 2) / totalPhotos;
+                    const angle = index * angleStep;
+                    
+                    photo.targetPosition.set(
+                        Math.cos(angle) * circleRadius,
+                        circleHeight,
+                        Math.sin(angle) * circleRadius
+                    );
+                    
+                    photo.targetScale = 2.5;
+                    photo.isOnTree = false;
+                    photo.isSelected = true;
+                });
+            }
+            
+            const transitionInterval = setInterval(() => {
+                stateTransitionProgress += 0.05;
+                
+                if (stateTransitionProgress >= 1) {
+                    stateTransitionProgress = 1;
+                    isTransitioning = false;
+                    clearInterval(transitionInterval);
+                }
+            }, 30);
+        }
+        
+        function updateUIThemeClasses() {
+            const themeClass = currentTheme === 'pink' ? 'pink-theme' : '';
+            
+            document.getElementById('header').className = `header ${themeClass}`;
+            
+            const mainTitle = document.getElementById('mainTitle');
+            mainTitle.className = themeClass;
+            
+            if (currentTheme === 'pink') {
+                mainTitle.innerHTML = '🌸 Merry Christmas 🌸';
+                mainTitle.style.backgroundImage = 'linear-gradient(90deg, #ffb6c1, #ffffff, #ff69b4)';
+            } else {
+                mainTitle.innerHTML = '🎄 Merry Christmas 🎄';
+                mainTitle.style.backgroundImage = 'linear-gradient(90deg, #90ee90, #FFD700, #32cd32)';
+            }
+            mainTitle.style.webkitBackgroundClip = 'text';
+            mainTitle.style.backgroundClip = 'text';
+            mainTitle.style.webkitTextFillColor = 'transparent';
+            
+            document.getElementById('statusPanel').className = `status-panel ${themeClass}`;
+            document.getElementById('statusDot').className = `status-dot ${themeClass}`;
+            document.getElementById('currentState').className = `current-state ${themeClass}`;
+            
+            document.getElementById('uploadPanel').className = `upload-panel ${themeClass}`;
+            document.getElementById('uploadButton').className = `upload-btn ${themeClass}`;
+            
+            document.getElementById('themeTogglePanel').className = `theme-toggle-panel ${themeClass}`;
+            document.getElementById('themeToggleButton').className = `theme-toggle-btn ${themeClass}`;
+            
+            document.getElementById('video-container').className = `video-container ${themeClass}`;
+            
+            document.getElementById('loadingSpinner').className = `spinner ${themeClass}`;
+            document.getElementById('loadingText').style.color = currentTheme === 'pink' ? '#ffb6c1' : '#90ee90';
+        }
+        
+        function toggleTheme() {
+            if (isTransitioning) return;
+            
+            currentTheme = currentTheme === 'pink' ? 'green' : 'pink';
+            
+            updateUIThemeClasses();
+            updateAllParticleColors();
+            updateSceneLightsAndBackground();
+            
+            const videoStatus = document.getElementById('video-status');
+            if (videoStatus.textContent.includes('摄像头已启动')) {
+                videoStatus.style.color = currentTheme === 'pink' ? '#ff69b4' : '#32cd32';
+            }
+        }
+        
+        function updateSceneLights() {
+            const lightsToRemove = [];
+            scene.traverse((object) => {
+                if (object.isLight) {
+                    lightsToRemove.push(object);
+                }
+            });
+            lightsToRemove.forEach(light => scene.remove(light));
+            
+            if (currentTheme === 'pink') {
+                const ambientLight = new THREE.AmbientLight(0xffe6f2, 0.6);
+                scene.add(ambientLight);
+                
+                const directionalLight = new THREE.DirectionalLight(0xffb6c1, 1.2);
+                directionalLight.position.set(10, 25, 5);
+                directionalLight.castShadow = true;
+                directionalLight.shadow.mapSize.width = 1024;
+                directionalLight.shadow.mapSize.height = 1024;
+                scene.add(directionalLight);
+                
+                const pointLight = new THREE.PointLight(0xff69b4, 1.5, 50);
+                pointLight.position.set(-5, 18, -5);
+                pointLight.castShadow = true;
+                scene.add(pointLight);
+            } else {
+                const ambientLight = new THREE.AmbientLight(0xe0ffe0, 0.6);
+                scene.add(ambientLight);
+                
+                const directionalLight = new THREE.DirectionalLight(0x90ee90, 1.2);
+                directionalLight.position.set(10, 25, 5);
+                directionalLight.castShadow = true;
+                directionalLight.shadow.mapSize.width = 1024;
+                directionalLight.shadow.mapSize.height = 1024;
+                scene.add(directionalLight);
+                
+                const pointLight = new THREE.PointLight(0x32cd32, 1.5, 50);
+                pointLight.position.set(-5, 18, -5);
+                pointLight.castShadow = true;
+                scene.add(pointLight);
+                
+                const goldPointLight = new THREE.PointLight(0xFFD700, 0.8, 40);
+                goldPointLight.position.set(5, 15, 5);
+                goldPointLight.castShadow = true;
+                scene.add(goldPointLight);
+            }
+        }
+        
+        function updateSceneLightsAndBackground() {
+            updateSceneLights();
+            
+            scene.traverse((object) => {
+                if (object.isMesh && object.geometry.type === 'SphereGeometry') {
+                    object.material.color.setHex(0x000000);
+                }
+            });
+            
+            scene.fog.color.setHex(0x000000);
+        }
+        
+        function updateAllParticleColors() {
+            const treePalette = currentTheme === 'pink' ? pinkColorPalettes.tree : greenColorPalettes.tree;
+            
+            treeParticles.forEach(particle => {
+                if (particle.elementType === 'trunk') return;
+                
+                if (particle.elementType === 'layer') {
+                    const layer = particle.layer || 0;
+                    const colorRandom = Math.random();
+                    let color;
+                    
+                    if (layer === 9) {
+                        if (colorRandom < 0.4) color = treePalette[0];
+                        else if (colorRandom < 0.7) color = treePalette[1];
+                        else if (colorRandom < 0.9) color = treePalette[2];
+                        else color = treePalette[3];
+                    } else if (layer === 0) {
+                        if (colorRandom < 0.3) color = treePalette[6];
+                        else if (colorRandom < 0.6) color = treePalette[7];
+                        else if (colorRandom < 0.8) color = treePalette[5];
+                        else color = treePalette[4];
+                    } else {
+                        if (colorRandom < 0.2) color = treePalette[0];
+                        else if (colorRandom < 0.4) color = treePalette[1];
+                        else if (colorRandom < 0.6) color = treePalette[2];
+                        else if (colorRandom < 0.8) color = treePalette[3];
+                        else if (colorRandom < 0.9) color = treePalette[4];
+                        else color = treePalette[5];
+                    }
+                    
+                    const brightness = 0.6 + (1 - particle.radialPosition) * 0.4;
+                    particle.color = color.clone().multiplyScalar(brightness);
+                    
+                    if (Math.random() < 0.08) {
+                        if (currentTheme === 'pink') {
+                            particle.color.set(0xff69b4);
+                        } else {
+                            particle.color.set(0x32cd32);
+                        }
+                    }
+                } else if (particle.elementType === 'ground') {
+                    let groundColor;
+                    if (currentTheme === 'pink') {
+                        groundColor = new THREE.Color(0xffe4e1);
+                    } else {
+                        groundColor = new THREE.Color(0xfff8dc);
+                    }
+                    
+                    const colorVariation = 0.7 + Math.random() * 0.6;
+                    particle.color = groundColor.clone().multiplyScalar(colorVariation);
+                    
+                    if (Math.random() < 0.1) {
+                        if (currentTheme === 'pink') {
+                            particle.color.set(0xffb6c1);
+                        } else {
+                            particle.color.set(0xFFD700);
+                        }
+                    } else if (Math.random() < 0.05) {
+                        particle.color.set(0x696969);
+                    }
+                }
+            });
+            
+            particleSystems.forEach((item, systemIndex) => {
+                const system = item.system;
+                const colors = system.geometry.attributes.color.array;
+                
+                if (item.type === 'tree') {
+                    for (let i = 0; i < treeParticles.length; i++) {
+                        const particle = treeParticles[i];
+                        const idx = i * 3;
+                        
+                        if (colors.length > idx + 2) {
+                            colors[idx] = particle.color.r;
+                            colors[idx + 1] = particle.color.g;
+                            colors[idx + 2] = particle.color.b;
+                        }
+                    }
+                    system.geometry.attributes.color.needsUpdate = true;
+                }
+            });
+        
+            if (window.groundSystem && window.groundSystem.system) {
+                const groundSystem = window.groundSystem.system;
+                const groundParticles = window.groundSystem.particles;
+                const colors = groundSystem.geometry.attributes.color.array;
+                
+                groundParticles.forEach((particle, index) => {
+                    let groundColor;
+                    if (currentTheme === 'pink') {
+                        groundColor = new THREE.Color(0xffe4e1);
+                    } else {
+                        groundColor = new THREE.Color(0xfff8dc);
+                    }
+                    
+                    const colorVariation = 0.6 + Math.random() * 0.8;
+                    const finalColor = groundColor.clone().multiplyScalar(colorVariation);
+                    
+                    if (Math.random() < 0.1) {
+                        if (currentTheme === 'pink') {
+                            finalColor.set(0xffb6c1);
+                        } else {
+                            finalColor.set(0xFFD700);
+                        }
+                    } else if (Math.random() < 0.05) {
+                        finalColor.set(0x696969);
+                    }
+                    
+                    particle.color = finalColor;
+                    
+                    const idx = index * 3;
+                    if (idx + 2 < colors.length) {
+                        colors[idx] = finalColor.r;
+                        colors[idx + 1] = finalColor.g;
+                        colors[idx + 2] = finalColor.b;
+                    }
+                });
+                
+                groundSystem.geometry.attributes.color.needsUpdate = true;
+            }
+        }
+        
+        function setupEventListeners() {
+            document.getElementById('uploadButton').addEventListener('click', () => {
+                document.getElementById('photoUpload').click();
+            });
+            
+            document.getElementById('photoUpload').addEventListener('change', (e) => {
+                const files = e.target.files;
+                const maxPhotos = 12 - uploadedPhotos.length;
+                
+                for (let i = 0; i < Math.min(files.length, maxPhotos); i++) {
+                    const file = files[i];
+                    const reader = new FileReader();
+                    
+                    reader.onload = (event) => {
+                        addPhotoToScene(event.target.result, uploadedPhotos.length);
+                    };
+                    
+                    reader.readAsDataURL(file);
+                }
+                
+                e.target.value = '';
+            });
+            
+            document.getElementById('themeToggleButton').addEventListener('click', toggleTheme);
+        }
+        
+        function onWindowResize() {
+            const container = document.getElementById('canvas-container');
+            camera.aspect = container.offsetWidth / container.offsetHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.offsetWidth, container.offsetHeight);
+        }
+        
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            const time = Date.now() * 0.001;
+            
+            if (window.snowSystem) {
+                window.snowSystem.material.uniforms.time.value = time;
+                
+                if (window.snowParticles) {
+                    const positions = window.snowSystem.system.geometry.attributes.position.array;
+                    
+                    for (let i = 0; i < window.snowParticles.length; i++) {
+                        const particle = window.snowParticles[i];
+                        const idx = i * 3;
+                        
+                        particle.position.x += particle.velocity.x;
+                        particle.position.y += particle.velocity.y;
+                        particle.position.z += particle.velocity.z;
+                        
+                        const sway = Math.sin(time * 0.5 + particle.swayPhase) * particle.swayAmount * 0.05;
+                        particle.position.x += Math.cos(time * 0.3 + i) * sway;
+                        particle.position.z += Math.sin(time * 0.4 + i) * sway;
+                        
+                        particle.rotation += particle.rotationSpeed;
+                        
+                        if (particle.position.y < -5) {
+                            particle.position.y = particle.resetY;
+                            particle.position.x = (Math.random() - 0.5) * 100;
+                            particle.position.z = (Math.random() - 0.5) * 100;
+                        }
+                        
+                        positions[idx] = particle.position.x;
+                        positions[idx + 1] = particle.position.y;
+                        positions[idx + 2] = particle.position.z;
+                    }
+                    
+                    window.snowSystem.system.geometry.attributes.position.needsUpdate = true;
+                }
+            }
+
+            if (backgroundParticleSystem) {
+                const colors = backgroundParticleSystem.geometry.attributes.color.array;
+                const positions = backgroundParticleSystem.geometry.attributes.position.array;
+                
+                for (let i = 0; i < backgroundParticles.length; i++) {
+                    const particle = backgroundParticles[i];
+                    const idx = i * 3;
+                    
+                    const blink = Math.sin(time * particle.frequency + particle.phase);
+                    const noise = Math.sin(time * particle.frequency * 0.3 + particle.phase * 2) * 0.2;
+                    
+                    let alphaMultiplier = 0.3 + (blink * 0.5 + 0.5) * 1.2 + noise * 0.1;
+                    alphaMultiplier = Math.max(0.1, Math.min(2.0, alphaMultiplier));
+                    
+                    particle.currentAlpha = particle.baseAlpha * alphaMultiplier;
+                    
+                    colors[idx] = particle.currentAlpha;
+                    colors[idx + 1] = particle.currentAlpha;
+                    colors[idx + 2] = particle.currentAlpha;
+                    
+                    if (Math.random() < 0.001) {
+                        positions[idx] = particle.position.x + (Math.random() - 0.5) * 0.05;
+                        positions[idx + 1] = particle.position.y + (Math.random() - 0.5) * 0.05;
+                        positions[idx + 2] = particle.position.z + (Math.random() - 0.5) * 0.05;
+                    } else {
+                        positions[idx] = particle.position.x;
+                        positions[idx + 1] = particle.position.y;
+                        positions[idx + 2] = particle.position.z;
+                    }
+                }
+                
+                backgroundParticleSystem.geometry.attributes.color.needsUpdate = true;
+                backgroundParticleSystem.geometry.attributes.position.needsUpdate = true;
+                
+                const themeMultiplier = currentTheme === 'pink' ? 0.9 : 1.0;
+                backgroundParticleSystem.material.opacity = 0.7 * themeMultiplier;
+            }
+
+            treeParticles.forEach((particle, index) => {
+                particle.position.lerp(particle.target, 0.2 * particleSpeed);
+                
+                if (currentState === 'closed') {
+                    if (particle.elementType === 'layer') {
+                        particle.swayPhase += particle.swaySpeed * 0.004 * particleSpeed;
+                        
+                        const swayMultiplier = 0.1 + particle.radialPosition * 0.4;
+                        const radialSway = Math.sin(time * 0.15 + particle.angle * 1.2) * 0.008 * swayMultiplier;
+                        const currentRadius = Math.sqrt(particle.position.x * particle.position.x + particle.position.z * particle.position.z);
+                        const newRadius = Math.max(0.05, currentRadius + radialSway);
+                        
+                        if (currentRadius > 0.01) {
+                            const angle = Math.atan2(particle.position.z, particle.position.x);
+                            particle.position.x = Math.cos(angle) * newRadius;
+                            particle.position.z = Math.sin(angle) * newRadius;
+                        }
+                        
+                        const verticalSway = Math.sin(time * 0.25 + particle.swayPhase) * 0.006 * swayMultiplier;
+                        particle.position.y += verticalSway;
+                    }
+                    else if (particle.elementType === 'trunk') {
+                        particle.swayPhase += particle.swaySpeed * 0.002 * particleSpeed;
+                        const trunkSway = Math.sin(time * 0.1 + particle.swayPhase) * 0.003;
+                        particle.position.x += trunkSway * Math.cos(particle.angle);
+                        particle.position.z += trunkSway * Math.sin(particle.angle);
+                    }
+                    else if (particle.elementType === 'ground') {
+                        particle.ripplePhase += 0.01;
+                        
+                        const rippleIntensity = 0.005 + particle.distanceFromCenter * 0.01;
+                        const rippleEffect = Math.sin(time * 0.5 + particle.ripplePhase) * rippleIntensity;
+                        particle.position.y = particle.originalY + rippleEffect;
+                        
+                        const noise = Math.sin(time * 0.3 + particle.noiseSeed) * 0.003;
+                        const angle = Math.atan2(particle.position.z, particle.position.x);
+                        const newAngle = angle + noise;
+                        const radius = Math.sqrt(particle.position.x * particle.position.x + particle.position.z * particle.position.z);
+                        
+                        particle.position.x = Math.cos(newAngle) * radius;
+                        particle.position.z = Math.sin(newAngle) * radius;
+                        
+                        particle.position.x += particle.irregularOffset.x * Math.sin(time * 0.2) * 0.001;
+                        particle.position.z += particle.irregularOffset.z * Math.cos(time * 0.25) * 0.001;
+                        
+                        if (particle.distanceFromCenter > 0.7) {
+                            const edgeMove = Math.sin(time * 0.4 + particle.angle * 3) * 0.004;
+                            particle.position.x += Math.cos(particle.angle) * edgeMove;
+                            particle.position.z += Math.sin(particle.angle) * edgeMove;
+                        }
+                        
+                        const radialPulse = Math.sin(time * 0.2 + particle.angle * 2) * 0.005;
+                        particle.position.x += Math.cos(angle) * radialPulse;
+                        particle.position.z += Math.sin(angle) * radialPulse;
+                    }
+                } else {
+                    if (particle.elementType === 'ground') {
+                        particle.position.y += Math.sin(time * 0.8 + particle.position.x * 0.15) * 0.003 * particleSpeed;
+                        particle.position.x += Math.cos(time * 0.6 + particle.position.z * 0.15) * 0.002 * particleSpeed;
+                        particle.position.z += Math.sin(time * 0.7 + particle.position.x * 0.15) * 0.002 * particleSpeed;
+                    } else {
+                        particle.position.y += Math.sin(time * 0.8 + particle.position.x * 0.15) * 0.002 * particleSpeed;
+                        particle.position.x += Math.cos(time * 0.6 + particle.position.z * 0.15) * 0.0015 * particleSpeed;
+                    }
+                }
+            });
+            
+            particleSystems.forEach((item, systemIndex) => {
+                const system = item.system;
+                const positions = system.geometry.attributes.position.array;
+                const colors = system.geometry.attributes.color.array;
+                
+                if (item.type === 'tree') {
+                    for (let i = 0; i < treeParticles.length; i++) {
+                        const particle = treeParticles[i];
+                        const idx = i * 3;
+                        
+                        if (idx + 2 < positions.length) {
+                            positions[idx] = particle.position.x;
+                            positions[idx + 1] = particle.position.y;
+                            positions[idx + 2] = particle.position.z;
+                            
+                            if (colors.length > idx + 2) {
+                                colors[idx] = particle.color.r;
+                                colors[idx + 1] = particle.color.g;
+                                colors[idx + 2] = particle.color.b;
+                            }
+                        }
+                    }
+                    system.geometry.attributes.color.needsUpdate = true;
+                }
+                
+                system.geometry.attributes.position.needsUpdate = true;
+            });
+            
+            if (window.groundSystem && window.groundSystem.system) {
+                const groundSystem = window.groundSystem.system;
+                const groundParticlesArray = window.groundSystem.particles;
+                const positions = groundSystem.geometry.attributes.position.array;
+                const colors = groundSystem.geometry.attributes.color.array;
+                
+                let groundParticleIndex = 0;
+                for (let i = 0; i < treeParticles.length; i++) {
+                    const particle = treeParticles[i];
+                    
+                    if (particle.elementType === 'ground') {
+                        const idx = groundParticleIndex * 3;
+                        
+                        if (idx + 2 < positions.length && groundParticleIndex < groundParticlesArray.length) {
+                            positions[idx] = particle.position.x;
+                            positions[idx + 1] = particle.position.y;
+                            positions[idx + 2] = particle.position.z;
+                            
+                            if (colors.length > idx + 2) {
+                                colors[idx] = particle.color.r;
+                                colors[idx + 1] = particle.color.g;
+                                colors[idx + 2] = particle.color.b;
+                            }
+                            
+                            groundParticlesArray[groundParticleIndex].position = particle.position.clone();
+                            groundParticlesArray[groundParticleIndex].color = particle.color.clone();
+                            
+                            groundParticleIndex++;
+                        }
+                    }
+                }
+                
+                groundSystem.geometry.attributes.position.needsUpdate = true;
+                groundSystem.geometry.attributes.color.needsUpdate = true;
+            }
+
+            photoElements.forEach((photo, index) => {
+                photo.mesh.position.lerp(photo.targetPosition, 0.18 * particleSpeed);
+                
+                photo.scale += (photo.targetScale - photo.scale) * 0.1;
+                const targetScale = new THREE.Vector3(photo.scale, photo.scale, photo.scale);
+                photo.mesh.scale.lerp(targetScale, 0.18 * particleSpeed);
+                
+                if (currentState === 'scattered') {
+                    const cameraToPhoto = new THREE.Vector3().subVectors(camera.position, photo.mesh.position);
+                    const targetQuaternion = new THREE.Quaternion();
+                    targetQuaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), cameraToPhoto.normalize());
+                    photo.mesh.quaternion.slerp(targetQuaternion, 0.1);
+                    
+                    const floatOffset = Math.sin(time * 0.8 + index * 0.5) * 0.3;
+                    photo.mesh.position.y += floatOffset * 0.001;
+                }
+                
+                photo.mesh.visible = true;
+            });
+            
+            if (currentState === 'scattered') {
+                cameraAngle -= 0.0015 * particleSpeed * 3;
+            } else {
+                cameraAngle -= 0.001 * particleSpeed;
+            }
+            
+            const targetCameraPosition = new THREE.Vector3(
+                Math.sin(cameraAngle) * 20,
+                10 + Math.sin(time * 0.12) * 0.4,
+                Math.cos(cameraAngle) * 20
+            );
+            
+            camera.position.lerp(targetCameraPosition, 0.05 * particleSpeed);
+            camera.lookAt(cameraTarget);
+            
+            renderer.render(scene, camera);
+        }
+        
+        window.addEventListener('DOMContentLoaded', () => {
+            updateUIThemeClasses();
+            init();
+        });
+    </script>
+</body>
+</html>
